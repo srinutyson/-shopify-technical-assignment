@@ -1,0 +1,108 @@
+
+{%- liquid
+  assign card_title = item.title
+  assign card_url = item.url
+  assign card_image = image
+  assign card_description = blank
+
+  case card_type
+    when 'product'
+      assign card_image = item.featured_image
+
+    when 'collection'
+      assign card_image = item.image
+
+      if card_image == blank and item.products.first != blank
+        assign card_image = item.products.first.featured_image
+      endif
+
+      assign card_description = item.description | strip_html | strip | truncate: 150
+
+    when 'article'
+      assign card_image = item.image
+
+      if item.excerpt != blank
+        assign card_description = item.excerpt | strip_html | strip | truncate: 150
+      else
+        assign card_description = item.content | strip_html | strip | truncate: 150
+      endif
+
+    when 'page'
+      assign card_description = item.content | strip_html | strip | truncate: 150
+  endcase
+
+  assign image_alt = card_title
+
+  if card_image != blank and card_image.alt != blank
+    assign image_alt = card_image.alt
+  endif
+-%}
+
+<article
+  class="mpl-card mpl-card--{{ card_type }}"
+  role="listitem"
+  {{ block_attributes }}
+>
+  <a
+    class="mpl-card__link"
+    href="{{ card_url | default: '#' }}"
+    aria-label="{{ card_title | escape }}"
+  >
+    <div class="mpl-card__media">
+      {% if card_image != blank %}
+        {{
+          card_image
+          | image_url: width: 960
+          | image_tag:
+            loading: 'lazy',
+            widths: '240, 360, 480, 640, 800, 960',
+            sizes: '(min-width: 1200px) 280px, (min-width: 750px) 32vw, 78vw',
+            alt: image_alt
+        }}
+      {% else %}
+        {% case card_type %}
+          {% when 'product' %}
+            {{ 'product-1' | placeholder_svg_tag: 'mpl-card__placeholder' }}
+          {% when 'collection' %}
+            {{ 'collection-1' | placeholder_svg_tag: 'mpl-card__placeholder' }}
+          {% else %}
+            {{ 'image' | placeholder_svg_tag: 'mpl-card__placeholder' }}
+        {% endcase %}
+      {% endif %}
+    </div>
+
+    <div class="mpl-card__content">
+
+      {% if card_type == 'article' and item.published_at != blank %}
+        <p class="mpl-card__date">
+          <time datetime="{{ item.published_at | date: '%Y-%m-%d' }}">
+            {{ item.published_at | date: '%B %d, %Y' }}
+          </time>
+        </p>
+      {% endif %}
+
+      <h3 class="mpl-card__title">
+        {{ card_title | escape }}
+      </h3>
+
+      {% if card_description != blank %}
+        <p class="mpl-card__description">
+          {{ card_description }}
+        </p>
+      {% endif %}
+
+      {% if card_type == 'product' %}
+        <div class="mpl-card__price">
+          <span>{{ item.price | money }}</span>
+
+          {% if item.compare_at_price != blank and item.compare_at_price > item.price %}
+            <s class="mpl-card__compare-price">
+              {{ item.compare_at_price | money }}
+            </s>
+          {% endif %}
+        </div>
+      {% endif %}
+
+    </div>
+  </a>
+</article>
