@@ -11,6 +11,7 @@ import {
   getActivitySummary
 } from './database.js';
 import { createShopifyWebhookHandler } from './webhook.js';
+import { createSimulatedDeploymentHandler } from './deployment.js';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const projectDir = path.resolve(currentDir, '..');
@@ -57,6 +58,8 @@ app.post(
 );
 
 app.use('/api', express.json());
+app.post('/api/deployments/simulate', createSimulatedDeploymentHandler({ shopDomain: SHOPIFY_SHOP_DOMAIN }));
+
 app.get('/api/stores', (_req, res) => {
   res.json({ success: true, data: listStores() });
 });

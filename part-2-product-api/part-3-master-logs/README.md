@@ -1,6 +1,6 @@
 # Part 3 — Shopify Master Logs (Proof of Concept)
 
-A focused multi-store activity-log prototype for Shopify. It receives three resource webhook topics, verifies their signatures, classifies and normalizes the activity, stores each event in SQLite, and displays the activity in a searchable dashboard.
+A focused multi-store activity-log prototype for Shopify. It receives three Shopify resource webhook topics, verifies their signatures, classifies and normalizes activity, stores events in SQLite, and displays them in a searchable dashboard. It also includes a clearly labelled, localhost-only simulated Git/CI deployment source for theme/code activity.
 
 ## Implemented scope
 
@@ -9,6 +9,8 @@ A focused multi-store activity-log prototype for Shopify. It receives three reso
 | `products/update` | Products | Updated | Received and visible in dashboard |
 | `collections/create` | Collections | Created | Registered and implemented; create-event demo not yet captured |
 | `collections/update` | Collections | Updated | Received and visible in dashboard |
+
+A fourth activity source, `deployment/simulated`, is implemented through a local-only demo endpoint. It records commit SHA, branch, environment, target theme, actor type `Deployment pipeline`, and source `Simulated Git/CI deployment`. It is explicitly a simulation; it is not presented as a real GitHub Actions or Shopify Theme Editor webhook.
 
 The prototype connects the development store configured in the Part 2 `.env` file. The relational data model supports multiple store rows. The live OAuth onboarding of multiple shops is a production extension, not claimed as implemented in this single-store proof of concept.
 
@@ -56,8 +58,9 @@ The Part 2 product webhook remains separate and continues to use port `3000` and
 ## 4. Dashboard features
 
 - Connected-store list and store filter.
-- Category and action filters.
-- Actor-type filter (`Unknown`, `Staff`, `Collaborator`, `App`, `API integration`, `Deployment pipeline`). Only `Unknown` is currently populated by the selected Shopify resource webhook payloads.
+- Category, action, and actor-type filters.
+- A localhost-only form to record a simulated Git/CI deployment event under the `Themes and code` category.
+- Actor-type filter (`Unknown`, `Staff`, `Collaborator`, `App`, `API integration`, `Deployment pipeline`). Shopify resource webhook records currently use `Unknown` where the topic does not provide actor data; simulated deployment records use `Deployment pipeline`.
 - Search by resource name, resource ID, or activity description.
 - From/to time filters, displayed in IST.
 - Offset pagination and an activity detail dialog.
@@ -72,6 +75,7 @@ Open `http://localhost:3001` and click **Refresh** after generating an event in 
 |---|---|---|
 | GET | `/health` | Service health |
 | POST | `/webhooks/shopify` | Verify, normalize, deduplicate, and store a supported Shopify webhook |
+| POST | `/api/deployments/simulate` | Record a simulated Git/CI deployment event; localhost requests only |
 | GET | `/api/stores` | List registered stores |
 | GET | `/api/activities` | List filtered and paginated activity |
 | GET | `/api/activities/summary` | Summary totals for the same filters |
@@ -79,7 +83,7 @@ Open `http://localhost:3001` and click **Refresh** after generating an event in 
 
 Supported list/summary query parameters: `store`, `category`, `action`, `actorType`, `search`, `from`, and `to`. List pagination uses `page` and `limit` (maximum 100). Date filters accept ISO-8601 timestamps. The dashboard converts its date input values to ISO timestamps before sending them.
 
-See [`docs/API.md`](docs/API.md), [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md), and [`openapi.yaml`](openapi.yaml) for detail. A Postman collection is in [`postman/Shopify-Master-Logs.postman_collection.json`](postman/Shopify-Master-Logs.postman_collection.json).
+The deployment simulation endpoint is deliberately restricted to loopback connections and must not be exposed through the Cloudflare tunnel. It is a prototype event source required to demonstrate theme/deployment activity; a production implementation would verify signed Git-provider/CI webhooks. See [`docs/API.md`](docs/API.md), [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md), and [`openapi.yaml`](openapi.yaml) for detail. A Postman collection is in [`postman/Shopify-Master-Logs.postman_collection.json`](postman/Shopify-Master-Logs.postman_collection.json).
 
 ## 6. Data model and idempotency
 
@@ -106,11 +110,12 @@ flowchart LR
   DB --> API[Activity list, summary and detail APIs]
   API --> UI[Master Logs dashboard]
   S[Shopify Events - future actor enrichment] -.-> N
-  G[Git / CI webhooks - future deployment logs] -.-> I
+  G[Local Git/CI deployment simulator] -->|localhost-only demo event| I
+  R[Real Git provider / CI webhooks - production integration] -.-> I
   Q[Durable queue and retry workers - production] -.-> N
 ```
 
-The full editable diagram is `docs/architecture.mmd`; a rendered SVG is `docs/architecture.svg`.
+The editable diagrams are `docs/architecture.mmd` and `docs/architecture.dot`; rendered SVG and PNG versions are included.
 
 ### Event-processing sequence
 
@@ -120,6 +125,8 @@ The full editable diagram is `docs/architecture.mmd`; a rendered SVG is `docs/ar
 4. The handler parses the JSON body, identifies the resource, assigns category/action/source, and extracts a timestamp.
 5. SQLite inserts the normalized activity and raw payload. Unique delivery/event keys make repeat processing idempotent.
 6. Dashboard APIs provide filtered/paginated records and summary metrics. The UI renders timestamps in IST.
+
+For theme/deployment coverage, the local dashboard form posts a validated deployment record to `/api/deployments/simulate`. The endpoint only accepts loopback requests, sets the source and actor type explicitly, and persists the event through the same activity model. It does not claim a real deployment occurred.
 
 ## 8. Actor attribution and before/after accuracy
 
@@ -138,7 +145,7 @@ Production extensions:
 1. Add a durable queue (for example, SQS or Redis-backed workers) between receipt and normalization; acknowledge only after durable enqueue. Retry transient failures with exponential backoff and route exhausted jobs to a dead-letter queue.
 2. Use per-shop OAuth installation, encrypted token storage/secret references, least-privilege scopes, and authenticated tenant-scoped dashboard access. Disconnect should revoke the shop installation and stop subscriptions.
 3. Process events idempotently and tolerate out-of-order delivery. Retain both `occurred_at` and `received_at`; do not assume arrival order is event order. Add resource-version/snapshot reconciliation where needed.
-4. Add Shopify Events/audit-event sources where the app has supported access to improve actor attribution. Use Git-provider/CI webhooks for branch, commit, author, deployment, and target-theme evidence.
+4. Add Shopify Events/audit-event sources where the app has supported access to improve actor attribution. Replace the prototype simulator with verified Git-provider/CI webhooks for real branch, commit, author, deployment, and target-theme evidence.
 5. Move to managed PostgreSQL for larger workloads, partition/index high-volume logs, and monitor ingestion lag, retries, webhook failures, and dead-letter counts.
 6. Adopt a configurable retention policy. Proposed baseline: 90 days of queryable activity, then archive or delete according to merchant policy and applicable privacy obligations. The current proof of concept retains records until the local SQLite database is manually removed.
 
@@ -146,7 +153,7 @@ The Cloudflare Quick Tunnel is temporary development infrastructure. The dashboa
 
 ## 10. Demo evidence
 
-The captured dashboard demonstration shows two persisted activities from the development store: a product update and a collection update. The `collections/create` topic is also registered and implemented, but a separate create-event screenshot was not captured. Capture a screenshot of the dashboard and one activity detail dialog for submission. Do not include secrets or customer personal data.
+The captured dashboard demonstration shows two persisted Shopify activities from the development store: a product update and a collection update. The `collections/create` topic is also registered and implemented, but a separate create-event screenshot was not captured. The local deployment simulator provides an additional explicit `Themes and code` activity; capture that row and its detail dialog after recording a simulated deployment. Capture a screenshot of the dashboard and one activity detail dialog for submission. Do not include secrets or customer personal data.
 
 ## 11. Shopify documentation
 

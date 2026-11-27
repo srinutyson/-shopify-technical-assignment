@@ -15,18 +15,18 @@
 |---|---|---|
 | `id` | TEXT, primary key | Internal activity UUID |
 | `shop_domain` | TEXT, foreign key | Store that emitted the event |
-| `webhook_id` | TEXT, unique | Shopify delivery identifier; delivery idempotency key |
+| `webhook_id` | TEXT, unique | Shopify delivery identifier or synthetic ingestion identifier for the local simulated deployment event |
 | `event_id` | TEXT, nullable | Shopify merchant-action correlation identifier |
-| `topic` | TEXT | Exact topic such as `products/update` |
+| `topic` | TEXT | Shopify topic such as `products/update`, or internal `deployment/simulated` |
 | `category` | TEXT | Normalized dashboard category |
 | `action` | TEXT | Normalized action, currently `created` or `updated` |
-| `resource_type` | TEXT | Product or Collection |
+| `resource_type` | TEXT | Product, Collection, or Theme deployment |
 | `resource_id` | TEXT, nullable | Shopify Admin GraphQL ID when included, otherwise payload ID |
 | `resource_name` | TEXT, nullable | Product or collection title when supplied |
 | `description` | TEXT | Human-readable activity summary |
 | `actor_name` | TEXT | `Unknown` unless a supported source identifies the actor |
-| `actor_type` | TEXT | `Unknown` unless a supported source identifies the actor type |
-| `source` | TEXT | `Shopify webhook` for the implemented events |
+| `actor_type` | TEXT | `Unknown` for ordinary resource webhooks when not supplied; `Deployment pipeline` for the explicit local simulator |
+| `source` | TEXT | `Shopify webhook` or `Simulated Git/CI deployment` |
 | `occurred_at` | TEXT | Event time as UTC ISO-8601 |
 | `received_at` | TEXT | Ingestion time as UTC ISO-8601 |
 | `api_version` | TEXT, nullable | Shopify webhook payload API version header |

@@ -31,14 +31,30 @@
       <div class="section-heading"><div><p class="eyebrow">ACTIVITY EXPLORER</p><h2>Audit activity</h2></div><button id="refresh-button" class="secondary-button" type="button">Refresh</button></div>
       <div class="filters">
         <label>Store<select id="store-filter"><option value="">All stores</option></select></label>
-        <label>Category<select id="category-filter"><option value="">All categories</option><option>Products</option><option>Collections</option></select></label>
-        <label>Action<select id="action-filter"><option value="">All actions</option><option value="created">Created</option><option value="updated">Updated</option></select></label>
+        <label>Category<select id="category-filter"><option value="">All categories</option><option>Products</option><option>Collections</option><option>Themes and code</option></select></label>
+        <label>Action<select id="action-filter"><option value="">All actions</option><option value="created">Created</option><option value="updated">Updated</option><option value="deployed">Deployed</option></select></label>
         <label>Actor type<select id="actor-type-filter"><option value="">All actors</option><option value="Unknown">Unknown</option><option value="Staff">Staff</option><option value="Collaborator">Collaborator</option><option value="App">App</option><option value="API integration">API integration</option><option value="Deployment pipeline">Deployment pipeline</option></select></label>
         <label class="search-field">Search<input id="search-filter" type="search" placeholder="Resource name, ID or activity"></label>
         <label>From (IST)<input id="from-filter" type="datetime-local"></label>
         <label>To (IST)<input id="to-filter" type="datetime-local"></label>
         <button id="apply-filters" class="primary-button" type="button">Apply filters</button>
       </div>
+    </section>
+
+    <section class="panel deployment-panel" aria-labelledby="deployment-heading">
+      <div class="section-heading">
+        <div><p class="eyebrow">THEME / CODE ACTIVITY</p><h2 id="deployment-heading">Simulate a Git/CI deployment</h2></div>
+        <span class="demo-label">Local demonstration source</span>
+      </div>
+      <p class="deployment-note">Record a clearly labelled sample deployment event. This endpoint accepts requests only from localhost; it is not a public Git provider webhook.</p>
+      <form id="deployment-form" class="deployment-form">
+        <label>Commit SHA<input id="deployment-commit" name="commitSha" value="a1b2c3d" minlength="7" maxlength="40" pattern="[A-Fa-f0-9]{7,40}" required></label>
+        <label>Branch<input id="deployment-branch" name="branch" value="main" maxlength="120" required></label>
+        <label>Environment<select id="deployment-environment" name="environment"><option value="development">Development</option><option value="staging">Staging</option><option value="production">Production</option></select></label>
+        <label class="deployment-target">Target theme<input id="deployment-theme" name="targetTheme" value="BeanCraft Dawn Theme" maxlength="120" required></label>
+        <button id="deployment-submit" class="primary-button" type="submit">Record simulated deployment</button>
+      </form>
+      <p id="deployment-status" class="deployment-status" role="status" aria-live="polite">Creates an activity with actor type “Deployment pipeline”.</p>
     </section>
 
     <section class="panel table-panel">

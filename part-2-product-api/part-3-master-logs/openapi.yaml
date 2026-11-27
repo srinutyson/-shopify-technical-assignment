@@ -52,6 +52,27 @@ paths:
         '401': { description: HMAC verification failed }
         '404': { description: Store is not registered }
         '500': { description: Persistence failed; sender may retry }
+  /api/deployments/simulate:
+    post:
+      summary: Record a simulated Git/CI deployment activity
+      description: Localhost-only prototype event source. Not a public Git provider webhook.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [commitSha, branch, environment, targetTheme]
+              properties:
+                commitSha: { type: string, pattern: '^[A-Fa-f0-9]{7,40}$' }
+                branch: { type: string, maxLength: 120 }
+                environment: { type: string, enum: [development, staging, production] }
+                targetTheme: { type: string, maxLength: 120 }
+      responses:
+        '201': { description: Simulated deployment activity stored }
+        '400': { description: Invalid deployment details }
+        '403': { description: Non-local request rejected }
+        '500': { description: Persistence or configuration failure }
   /api/stores:
     get:
       summary: List registered stores
@@ -62,8 +83,8 @@ paths:
       summary: List filtered activity records
       parameters:
         - { in: query, name: store, schema: { type: string } }
-        - { in: query, name: category, schema: { type: string, enum: [Products, Collections] } }
-        - { in: query, name: action, schema: { type: string, enum: [created, updated] } }
+        - { in: query, name: category, schema: { type: string, enum: [Products, Collections, Themes and code] } }
+        - { in: query, name: action, schema: { type: string, enum: [created, updated, deployed] } }
         - { in: query, name: actorType, schema: { type: string } }
         - { in: query, name: search, schema: { type: string } }
         - { in: query, name: from, schema: { type: string, format: date-time } }

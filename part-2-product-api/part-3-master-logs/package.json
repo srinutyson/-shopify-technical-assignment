@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "start": "node src/server.js",
-    "register-webhooks": "node scripts/register-webhooks.js"
+    "register-webhooks": "node scripts/register-webhooks.js",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=22.12.0"

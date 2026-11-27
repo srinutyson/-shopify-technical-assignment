@@ -20,7 +20,7 @@ The system records `Unknown` rather than guessing. If Shopify Events/audit-event
 
 ## 5. How are theme code changes captured?
 
-Separate three sources: Shopify Theme Editor actions, theme file/asset changes exposed by supported Shopify APIs/events, and Git/CI deployment events. Git-provider/CI webhooks can capture repository, commit SHA, author, branch, build, deployment time, and target store/theme. This does not mean every edit in Shopify Admin is observable or that a Git deployment is equivalent to a Theme Editor edit. The prototype does not implement theme/code tracking.
+Separate three sources: Shopify Theme Editor actions, theme file/asset changes exposed by supported Shopify APIs/events, and Git/CI deployment events. **Prototype implementation:** the dashboard includes a localhost-only simulated deployment form. It validates a commit SHA, branch, environment, and target theme, then writes a clearly labelled `Themes and code` / `deployed` activity with actor type `Deployment pipeline` and source `Simulated Git/CI deployment`. This demonstrates the event shape and shared ingestion/persistence/dashboard path; it does not claim a real deployment occurred. **Production design:** replace this simulator with signed Git-provider/CI webhooks that capture repository, commit SHA, author, branch, build, deployment time, and target store/theme. This does not mean every edit in Shopify Admin is observable or that a Git deployment is equivalent to a Theme Editor edit.
 
 ## 6. How would the system scale?
 
@@ -36,6 +36,7 @@ Keep only required activity metadata and payload fields; avoid customer-sensitiv
 |---|---|
 | Product update webhook | Implemented and demonstrated |
 | Collection create/update webhooks | Implemented and subscriptions registered; collection update demonstrated |
+| Theme/deployment activity | Localhost-only simulated Git/CI event source implemented; not a real provider integration |
 | HMAC verification | Implemented |
 | Delivery/event idempotency | Implemented with database unique constraints |
 | Normalization and SQLite persistence | Implemented |
@@ -44,7 +45,7 @@ Keep only required activity metadata and payload fields; avoid customer-sensitiv
 | UTC storage and IST display | Implemented |
 | Multiple stores | Data model supports it; OAuth onboarding not implemented |
 | Shopify Events actor enrichment | Proposed |
-| Theme/Git deployment events | Proposed |
+| Real Git-provider/CI webhook integration | Proposed; the local simulation is implemented |
 | Durable queue/retry/DLQ | Proposed |
 | Dashboard authentication/tenant authorization | Proposed |
 | Automated retention and export | Proposed |

@@ -109,8 +109,8 @@ async function showDetails(id) {
       ${detailField('Source', item.source)}
       ${detailField('Occurred at', formatIst(item.occurredAt))}
       ${detailField('Received at', formatIst(item.receivedAt))}
-      ${detailField('Webhook topic', item.topic)}
-      ${detailField('Webhook delivery ID', item.webhookId)}
+      ${detailField('Source event type', item.topic)}
+      ${detailField('Delivery / ingestion ID', item.webhookId)}
       ${detailField('Webhook event ID', item.eventId)}
       ${detailField('API version', item.apiVersion)}
     </div>
@@ -130,6 +130,45 @@ $('activity-rows').addEventListener('click', (event) => {
   if (button) showDetails(button.dataset.id);
 });
 $('close-dialog').addEventListener('click', () => $('activity-dialog').close());
+
+$('deployment-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = $('deployment-submit');
+  const status = $('deployment-status');
+  button.disabled = true;
+  status.textContent = 'Recording simulated deployment…';
+
+  const payload = {
+    commitSha: $('deployment-commit').value.trim(),
+    branch: $('deployment-branch').value.trim(),
+    environment: $('deployment-environment').value,
+    targetTheme: $('deployment-theme').value.trim()
+  };
+
+  try {
+    const response = await fetch('/api/deployments/simulate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || 'Could not record simulated deployment.');
+    }
+
+    status.textContent = `Recorded deployment ${result.data.commitSha} for ${result.data.targetTheme}.`;
+    $('category-filter').value = 'Themes and code';
+    $('action-filter').value = 'deployed';
+    $('actor-type-filter').value = 'Deployment pipeline';
+    state.page = 1;
+    await loadActivities();
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
 
 (async function initialize() {
   try {

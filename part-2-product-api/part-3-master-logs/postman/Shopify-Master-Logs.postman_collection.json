@@ -6,35 +6,103 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3001" },
-    { "key": "activityId", "value": "" },
-    { "key": "storeDomain", "value": "srinivas-assignment.myshopify.com" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001"
+    },
+    {
+      "key": "activityId",
+      "value": ""
+    },
+    {
+      "key": "storeDomain",
+      "value": "srinivas-assignment.myshopify.com"
+    }
   ],
   "item": [
     {
       "name": "Health",
-      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/health" }
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      }
     },
     {
       "name": "List connected stores",
-      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/stores" }
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/stores"
+      }
     },
     {
       "name": "List recent activities",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test('Activities request succeeds', () => pm.expect(pm.response.code).to.eql(200));", "if (body.items && body.items.length) pm.collectionVariables.set('activityId', body.items[0].id);"] } }],
-      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/activities?page=1&limit=25" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.response.json();",
+              "pm.test('Activities request succeeds', () => pm.expect(pm.response.code).to.eql(200));",
+              "if (body.items && body.items.length) pm.collectionVariables.set('activityId', body.items[0].id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/activities?page=1&limit=25"
+      }
     },
     {
       "name": "Filter products with unknown actor",
-      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/activities?category=Products&actorType=Unknown&page=1&limit=25" }
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/activities?category=Products&actorType=Unknown&page=1&limit=25"
+      }
     },
     {
       "name": "Activity summary",
-      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/activities/summary?category=Products" }
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/activities/summary?category=Products"
+      }
     },
     {
       "name": "Get activity details (uses activityId from list request)",
-      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/activities/{{activityId}}" }
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/activities/{{activityId}}"
+      }
+    },
+    {
+      "name": "Record simulated Git/CI deployment (localhost only)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"commitSha\": \"a1b2c3d\",\n  \"branch\": \"main\",\n  \"environment\": \"development\",\n  \"targetTheme\": \"BeanCraft Dawn Theme\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/deployments/simulate",
+        "description": "Local-only prototype simulator. This request must be sent to localhost, not through Cloudflare."
+      }
     }
   ]
 }
