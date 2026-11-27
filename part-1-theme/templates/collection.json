@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "banner": {
@@ -13,6 +22,7 @@
       "settings": {
         "products_per_page": 16,
         "columns_desktop": 4,
+        "columns_mobile": "2",
         "color_scheme": "scheme-1",
         "image_ratio": "adapt",
         "image_shape": "default",
@@ -23,14 +33,41 @@
         "enable_filtering": true,
         "filter_type": "horizontal",
         "enable_sorting": true,
-        "columns_mobile": "2",
         "padding_top": 36,
         "padding_bottom": 36
+      }
+    },
+    "multipurpose_listing_h9F3mU": {
+      "type": "multipurpose-listing",
+      "name": "Multipurpose listing",
+      "settings": {
+        "heading": "Explore Our Collections",
+        "subheading": "Discover our carefully curated coffee collections.",
+        "context_metafield_text": "{{ collection.metafields.custom.collection_note.value }}",
+        "content_type": "collections",
+        "products": [],
+        "collections": [
+          "coffee-accessories",
+          "coffee-beans"
+        ],
+        "blog": "",
+        "max_items": 2,
+        "enable_slider": true,
+        "show_arrows": true,
+        "desktop_columns": 2,
+        "mobile_cards": 1.2,
+        "card_spacing": 20,
+        "show_view_all": true,
+        "cta_text": "View all",
+        "cta_url": "",
+        "background_color": "#FFFFFF",
+        "text_color": "#202020"
       }
     }
   },
   "order": [
     "banner",
-    "product-grid"
+    "product-grid",
+    "multipurpose_listing_h9F3mU"
   ]
 }
