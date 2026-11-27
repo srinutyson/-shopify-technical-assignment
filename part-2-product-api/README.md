@@ -124,6 +124,12 @@ The script registers the callback URL `/api/webhooks/products-update`. The Expre
 
 The Part 3 Master Logs service uses a separate port (`3001`) and a separate webhook subscription endpoint.
 
+## Part 3 theme/deployment event demonstration
+
+The separate `part-3-master-logs` service includes a localhost-only simulated Git/CI deployment source. Start the Part 3 service with `cd part-3-master-logs && npm start`, open `http://127.0.0.1:3001`, and use **Simulate a Git/CI deployment**. The resulting activity is classified as `Themes and code` / `deployed` with source `Simulated Git/CI deployment` and actor type `Deployment pipeline`. This is an explicitly labelled prototype simulation, not a real GitHub Actions, GitLab CI, or Shopify Theme Editor integration. Its endpoint rejects non-loopback requests.
+
+Run the Part 3 unit tests from `part-3-master-logs` with `npm test`.
+
 ## Reliability and security
 
 - Environment validation prevents the app from starting with missing required configuration.
