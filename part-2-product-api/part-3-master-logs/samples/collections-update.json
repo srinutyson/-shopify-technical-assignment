@@ -1,0 +1,13 @@
+{
+  "id": 359306133702,
+  "admin_graphql_api_id": "gid://shopify/Collection/359306133702",
+  "handle": "coffee-beans",
+  "title": "Coffee Beans",
+  "updated_at": "2026-11-27T18:49:00Z",
+  "body_html": "<p>Explore our selection of premium Arabica and Robusta coffee beans. Updated for Master Logs demo.</p>",
+  "published_at": null,
+  "sort_order": "best-selling",
+  "published_scope": "web",
+  "collection_type": "manual",
+  "rules": []
+}

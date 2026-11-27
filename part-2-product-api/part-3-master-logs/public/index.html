@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Master Logs | Shopify Activity</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">BEANCRAFT · OPERATIONS</p>
+      <h1>Master Logs</h1>
+      <p class="subtitle">Centralized activity across connected Shopify stores</p>
+    </div>
+    <div class="topbar-right">
+      <span class="live-dot"></span><span>Webhook ingestion active</span>
+      <span class="timezone">All timestamps · IST</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats" aria-label="Activity summary">
+      <article class="stat-card"><span class="stat-label">Total activities</span><strong id="total-count">—</strong><span class="stat-note">Matching current filters</span></article>
+      <article class="stat-card"><span class="stat-label">Connected stores</span><strong id="store-count">—</strong><span class="stat-note">Registered in this prototype</span></article>
+      <article class="stat-card"><span class="stat-label">Unknown actors</span><strong id="unknown-count">—</strong><span class="stat-note">Attribution not supplied by source</span></article>
+    </section>
+
+    <section class="panel filters-panel">
+      <div class="section-heading"><div><p class="eyebrow">ACTIVITY EXPLORER</p><h2>Audit activity</h2></div><button id="refresh-button" class="secondary-button" type="button">Refresh</button></div>
+      <div class="filters">
+        <label>Store<select id="store-filter"><option value="">All stores</option></select></label>
+        <label>Category<select id="category-filter"><option value="">All categories</option><option>Products</option><option>Collections</option></select></label>
+        <label>Action<select id="action-filter"><option value="">All actions</option><option value="created">Created</option><option value="updated">Updated</option></select></label>
+        <label>Actor type<select id="actor-type-filter"><option value="">All actors</option><option value="Unknown">Unknown</option><option value="Staff">Staff</option><option value="Collaborator">Collaborator</option><option value="App">App</option><option value="API integration">API integration</option><option value="Deployment pipeline">Deployment pipeline</option></select></label>
+        <label class="search-field">Search<input id="search-filter" type="search" placeholder="Resource name, ID or activity"></label>
+        <label>From (IST)<input id="from-filter" type="datetime-local"></label>
+        <label>To (IST)<input id="to-filter" type="datetime-local"></label>
+        <button id="apply-filters" class="primary-button" type="button">Apply filters</button>
+      </div>
+    </section>
+
+    <section class="panel table-panel">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Activity</th><th>Store</th><th>Category</th><th>Actor</th><th>Source</th><th>Time (IST)</th><th></th></tr></thead>
+          <tbody id="activity-rows"><tr><td colspan="7" class="empty-state">Loading activity…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="table-footer"><span id="pagination-label">Page 1</span><div><button id="previous-page" class="secondary-button" type="button" disabled>Previous</button><button id="next-page" class="secondary-button" type="button" disabled>Next</button></div></div>
+    </section>
+    <p class="footnote">Actor identity and before-values are not inferred. They are shown as unavailable when Shopify's webhook payload does not provide them.</p>
+  </main>
+
+  <dialog id="activity-dialog">
+    <div class="dialog-header"><div><p class="eyebrow">ACTIVITY DETAIL</p><h2 id="detail-title">Activity</h2></div><button id="close-dialog" class="close-button" type="button" aria-label="Close">×</button></div>
+    <div id="detail-content" class="detail-content"></div>
+  </dialog>
+</body>
+</html>

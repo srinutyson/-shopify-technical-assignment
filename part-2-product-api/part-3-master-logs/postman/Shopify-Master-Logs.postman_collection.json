@@ -1,0 +1,40 @@
+{
+  "info": {
+    "_postman_id": "c09b4c77-4d52-4ddb-bad2-7cc5f81d5f03",
+    "name": "Shopify Master Logs API",
+    "description": "Local proof-of-concept API. Shopify webhook delivery itself is exercised by making changes in the development store because the receiver requires a real HMAC signature.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "activityId", "value": "" },
+    { "key": "storeDomain", "value": "srinivas-assignment.myshopify.com" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "List connected stores",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/stores" }
+    },
+    {
+      "name": "List recent activities",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test('Activities request succeeds', () => pm.expect(pm.response.code).to.eql(200));", "if (body.items && body.items.length) pm.collectionVariables.set('activityId', body.items[0].id);"] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/activities?page=1&limit=25" }
+    },
+    {
+      "name": "Filter products with unknown actor",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/activities?category=Products&actorType=Unknown&page=1&limit=25" }
+    },
+    {
+      "name": "Activity summary",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/activities/summary?category=Products" }
+    },
+    {
+      "name": "Get activity details (uses activityId from list request)",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/activities/{{activityId}}" }
+    }
+  ]
+}

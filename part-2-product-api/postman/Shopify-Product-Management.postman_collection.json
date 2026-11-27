@@ -1,0 +1,41 @@
+{
+  "info": {
+    "_postman_id": "a8c615c1-5205-4ea1-98d4-c3ca883b5b92",
+    "name": "Shopify Product Management API",
+    "description": "Part 2 API tests. Run List, then Create, then Update. The Create request stores productId, variantId, and locationId as collection variables for the Update request. The Shopify webhook is tested by making a real product update while its HTTPS tunnel is active.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "productId", "value": "" },
+    { "key": "variantId", "value": "" },
+    { "key": "locationId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "List active products (cursor page 1)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test('Request succeeds', () => pm.expect(pm.response.code).to.eql(200));", "pm.test('Response contains pagination metadata', () => pm.expect(body.data).to.exist);"] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/products?first=10&status=ACTIVE" }
+    },
+    {
+      "name": "Create product with variant",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test('Product was created', () => pm.expect(pm.response.code).to.eql(201));", "const product = body.data;", "pm.expect(product).to.have.property('id');", "pm.collectionVariables.set('productId', product.id);", "const variant = product.variants?.nodes?.[0];", "if (variant?.id) pm.collectionVariables.set('variantId', variant.id);", "const location = variant?.inventoryItem?.inventoryLevels?.nodes?.[0]?.location;", "if (location?.id) pm.collectionVariables.set('locationId', location.id);"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Postman API Product {{$timestamp}}\",\n  \"descriptionHtml\": \"<p>Created through the Postman collection.</p>\",\n  \"vendor\": \"BeanCraft\",\n  \"productType\": \"API Test\",\n  \"tags\": [\"api-test\", \"postman\"],\n  \"status\": \"DRAFT\",\n  \"variant\": {\n    \"price\": \"12.50\",\n    \"compareAtPrice\": \"15.00\",\n    \"sku\": \"PM-{{$timestamp}}\",\n    \"tracked\": true\n  }\n}" },
+        "url": "{{baseUrl}}/api/products"
+      }
+    },
+    {
+      "name": "Update product, variant price and inventory",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test('Product update succeeds', () => pm.expect(pm.response.code).to.eql(200));", "pm.test('Updated product is returned', () => pm.expect(body.data).to.exist);"] } }],
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Postman API Product - Updated\",\n  \"descriptionHtml\": \"<p>Updated through the Postman collection.</p>\",\n  \"status\": \"DRAFT\",\n  \"variant\": {\n    \"id\": \"{{variantId}}\",\n    \"price\": \"13.50\",\n    \"compareAtPrice\": \"16.00\"\n  },\n  \"inventory\": {\n    \"variantId\": \"{{variantId}}\",\n    \"locationId\": \"{{locationId}}\",\n    \"availableQuantity\": 25\n  }\n}" },
+        "url": "{{baseUrl}}/api/products/{{productId}}"
+      }
+    }
+  ]
+}

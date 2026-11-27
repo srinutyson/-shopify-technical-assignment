@@ -1,0 +1,23 @@
+{
+  "id": 9226708189382,
+  "admin_graphql_api_id": "gid://shopify/Product/9226708189382",
+  "title": "API Integration Test Product - Master Logs Verification",
+  "body_html": "<p>Example sanitized product webhook payload.</p>",
+  "vendor": "BeanCraft",
+  "product_type": "API Test",
+  "created_at": "2026-11-27T18:10:00Z",
+  "handle": "api-integration-test-product",
+  "updated_at": "2026-11-27T18:18:38Z",
+  "published_at": null,
+  "status": "draft",
+  "tags": "api-test,backend",
+  "variants": [
+    {
+      "id": 49742730068166,
+      "title": "Default Title",
+      "sku": "API-TEST-001",
+      "price": "13.50",
+      "compare_at_price": "16.00"
+    }
+  ]
+}

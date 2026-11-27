@@ -1,0 +1,13 @@
+{
+  "id": 359306133702,
+  "admin_graphql_api_id": "gid://shopify/Collection/359306133702",
+  "handle": "coffee-beans-demo",
+  "title": "Coffee Beans Demo",
+  "updated_at": "2026-11-27T18:30:00Z",
+  "body_html": "<p>Example sanitized collection creation payload.</p>",
+  "published_at": null,
+  "sort_order": "best-selling",
+  "published_scope": "web",
+  "collection_type": "manual",
+  "rules": []
+}

@@ -1,0 +1,13 @@
+flowchart LR
+  A[Shopify development store] -->|HTTPS webhook| I[Webhook endpoint]
+  B[Additional stores - production design] -.->|HTTPS webhook| I
+  I --> H[Raw-body HMAC verification]
+  H --> V[Validate shop, topic and payload]
+  V --> D[Idempotency checks]
+  D --> N[Normalize category, action, resource, actor and timestamps]
+  N --> DB[(SQLite proof-of-concept database)]
+  DB --> API[Activity list, summary and detail APIs]
+  API --> UI[Master Logs dashboard]
+  S[Shopify Events - future actor enrichment] -.-> N
+  G[Git / CI webhooks - future deployment logs] -.-> I
+  Q[Durable queue and retry workers - production] -.-> N
