@@ -99,6 +99,9 @@ async function showDetails(id) {
   const result = await response.json();
   if (!response.ok || !result.success) return;
   const item = result.data;
+  const isShopifyWebhook = String(item.source || '').toLowerCase().includes('shopify webhook');
+  const payloadKind = isShopifyWebhook ? 'webhook' : 'event';
+  const unavailableBefore = 'Not supplied by this event source. No previous values are inferred.';
   $('detail-title').textContent = item.description;
   $('detail-content').innerHTML = `
     <div class="detail-grid">
@@ -110,13 +113,13 @@ async function showDetails(id) {
       ${detailField('Occurred at', formatIst(item.occurredAt))}
       ${detailField('Received at', formatIst(item.receivedAt))}
       ${detailField('Source event type', item.topic)}
-      ${detailField('Delivery / ingestion ID', item.webhookId)}
-      ${detailField('Webhook event ID', item.eventId)}
-      ${detailField('API version', item.apiVersion)}
+      ${detailField(isShopifyWebhook ? 'Webhook delivery ID' : 'Event / ingestion ID', item.webhookId)}
+      ${detailField(isShopifyWebhook ? 'Shopify event ID' : 'Source event ID', item.eventId)}
+      ${detailField('API version', item.apiVersion || (isShopifyWebhook ? 'Unavailable' : 'Not applicable'))}
     </div>
-    <section class="json-block"><h3>Before values</h3><pre>${item.before ? escapeHtml(JSON.stringify(item.before, null, 2)) : 'Not supplied by this Shopify webhook. No previous values are inferred.'}</pre></section>
+    <section class="json-block"><h3>Before values</h3><pre>${item.before ? escapeHtml(JSON.stringify(item.before, null, 2)) : unavailableBefore}</pre></section>
     <section class="json-block"><h3>Values in event payload</h3><pre>${escapeHtml(JSON.stringify(item.after, null, 2))}</pre></section>
-    <section class="json-block"><h3>Raw webhook payload</h3><pre>${escapeHtml(JSON.stringify(item.payload, null, 2))}</pre></section>
+    <section class="json-block"><h3>Raw ${payloadKind} payload</h3><pre>${escapeHtml(JSON.stringify(item.payload, null, 2))}</pre></section>
   `;
   $('activity-dialog').showModal();
 }
