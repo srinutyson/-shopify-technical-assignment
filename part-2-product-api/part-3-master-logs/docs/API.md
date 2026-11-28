@@ -16,7 +16,7 @@ Returns service status.
 
 ## `POST /api/deployments/simulate`
 
-Records a clearly identified simulated Git/CI deployment activity. This is a proof-of-concept source for theme/deployment tracking, not a real GitHub/GitLab webhook. The endpoint accepts loopback connections only (`127.0.0.1` or `::1`); calls through Cloudflare or another remote proxy receive `403`.
+Records a clearly identified simulated Git/CI deployment activity. This is a proof-of-concept source for theme/deployment tracking, not a real GitHub/GitLab webhook. The endpoint accepts direct localhost browser requests only (`127.0.0.1`, `::1`, or `localhost` Host) and rejects forwarded client-IP headers. Requests sent through Cloudflare Tunnel receive `403`. The public tunnel is reserved for the signed Shopify webhook route; dashboard and `/api/*` routes are blocked when proxied.
 
 Example:
 

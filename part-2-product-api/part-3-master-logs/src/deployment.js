@@ -1,24 +1,21 @@
 import { randomUUID } from 'node:crypto';
 import { saveActivity } from './database.js';
 import { normalizeSimulatedDeployment } from './deploymentValidation.js';
+import { isLocalDirectRequest } from './accessControl.js';
 
 const DEPLOYMENT_TOPIC = 'deployment/simulated';
-
-function isLoopbackAddress(address) {
-  const normalized = String(address || '').toLowerCase().replace(/^::ffff:/, '');
-  return normalized === '127.0.0.1' || normalized === '::1';
-}
 
 export function createSimulatedDeploymentHandler({ shopDomain }) {
   const normalizedShopDomain = String(shopDomain || '').trim().toLowerCase();
 
   return (req, res) => {
-    // This is deliberately a local demo source, not a public Git provider webhook.
-    // Keep it inaccessible through Cloudflare or any other non-local connection.
-    if (!isLoopbackAddress(req.socket?.remoteAddress)) {
+    // Do not rely on the TCP peer alone: Cloudflare Tunnel itself connects from
+    // loopback. The access guard also rejects forwarded client-IP headers and
+    // non-loopback Host values before this endpoint can create demo audit rows.
+    if (!isLocalDirectRequest(req)) {
       return res.status(403).json({
         success: false,
-        message: 'The simulated deployment source is available only from localhost.'
+        message: 'The simulated deployment source is available only through a direct localhost request.'
       });
     }
 

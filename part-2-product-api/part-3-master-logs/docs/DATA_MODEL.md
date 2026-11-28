@@ -19,7 +19,7 @@
 | `event_id` | TEXT, nullable | Shopify merchant-action correlation identifier |
 | `topic` | TEXT | Shopify topic such as `products/update`, or internal `deployment/simulated` |
 | `category` | TEXT | Normalized dashboard category |
-| `action` | TEXT | Normalized action, currently `created` or `updated` |
+| `action` | TEXT | Normalized action: `created`, `updated`, or `deployed` for the simulated deployment source |
 | `resource_type` | TEXT | Product, Collection, or Theme deployment |
 | `resource_id` | TEXT, nullable | Shopify Admin GraphQL ID when included, otherwise payload ID |
 | `resource_name` | TEXT, nullable | Product or collection title when supplied |

@@ -12,6 +12,7 @@ import {
 } from './database.js';
 import { createShopifyWebhookHandler } from './webhook.js';
 import { createSimulatedDeploymentHandler } from './deployment.js';
+import { hasProxyClientHeaders } from './accessControl.js';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const projectDir = path.resolve(currentDir, '..');
@@ -47,17 +48,30 @@ function getActivityFilters(query) {
   };
 }
 
-app.get('/health', (_req, res) => {
-  res.json({ success: true, service: 'Shopify Master Logs', status: 'running' });
-});
-
+// Shopify needs one public HTTPS route. Register it before the proxy guard so
+// signed webhook deliveries can reach the receiver. All dashboard/API routes
+// remain local-only; this matters when the entire port is exposed by a tunnel.
 app.post(
   '/webhooks/shopify',
   express.raw({ type: 'application/json', limit: '2mb' }),
   createShopifyWebhookHandler({ clientSecret: SHOPIFY_CLIENT_SECRET })
 );
 
-app.use('/api', express.json());
+app.use((req, res, next) => {
+  if (hasProxyClientHeaders(req)) {
+    return res.status(403).json({
+      success: false,
+      message: 'The Master Logs dashboard and API are available only from the local machine.'
+    });
+  }
+  return next();
+});
+
+app.get('/health', (_req, res) => {
+  res.json({ success: true, service: 'Shopify Master Logs', status: 'running' });
+});
+
+app.use('/api', express.json({ limit: '256kb' }));
 app.post('/api/deployments/simulate', createSimulatedDeploymentHandler({ shopDomain: SHOPIFY_SHOP_DOMAIN }));
 
 app.get('/api/stores', (_req, res) => {
@@ -94,5 +108,6 @@ app.listen(Number(MASTER_LOGS_PORT), () => {
   console.log(`Shopify Master Logs running at http://localhost:${MASTER_LOGS_PORT}`);
   console.log(`Webhook endpoint: http://localhost:${MASTER_LOGS_PORT}/webhooks/shopify`);
   console.log(`Dashboard: http://localhost:${MASTER_LOGS_PORT}`);
+  console.log('The Shopify webhook route is tunnel-accessible; dashboard and API routes are local-only.');
   console.log(`Using environment file: ${partTwoEnvPath}`);
 });

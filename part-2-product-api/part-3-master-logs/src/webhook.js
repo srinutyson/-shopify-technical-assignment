@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { saveActivity, listStores } from './database.js';
+import { isValidShopifyResourcePayload } from './webhookValidation.js';
 
 const SUPPORTED_TOPICS = new Map([
   ['products/update', { category: 'Products', action: 'updated', resourceType: 'Product' }],
@@ -94,6 +95,10 @@ export function createShopifyWebhookHandler({ clientSecret }) {
       payload = JSON.parse(rawBody.toString('utf8'));
     } catch {
       return res.status(400).json({ success: false, message: 'Webhook body is not valid JSON.' });
+    }
+
+    if (!isValidShopifyResourcePayload(payload)) {
+      return res.status(400).json({ success: false, message: 'Webhook payload must be a JSON object with a positive numeric resource id.' });
     }
 
     const webhookId = req.get('X-Shopify-Webhook-Id');

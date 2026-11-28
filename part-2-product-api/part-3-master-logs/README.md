@@ -83,7 +83,7 @@ Open `http://localhost:3001` and click **Refresh** after generating an event in 
 
 Supported list/summary query parameters: `store`, `category`, `action`, `actorType`, `search`, `from`, and `to`. List pagination uses `page` and `limit` (maximum 100). Date filters accept ISO-8601 timestamps. The dashboard converts its date input values to ISO timestamps before sending them.
 
-The deployment simulation endpoint is deliberately restricted to loopback connections and must not be exposed through the Cloudflare tunnel. It is a prototype event source required to demonstrate theme/deployment activity; a production implementation would verify signed Git-provider/CI webhooks. See [`docs/API.md`](docs/API.md), [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md), and [`openapi.yaml`](openapi.yaml) for detail. A Postman collection is in [`postman/Shopify-Master-Logs.postman_collection.json`](postman/Shopify-Master-Logs.postman_collection.json).
+The deployment simulation endpoint is deliberately restricted to direct localhost browser requests. The Shopify webhook route is the only route accepted through a public tunnel; forwarded requests to the dashboard and `/api/*` routes are rejected using proxy client-IP headers. The simulator also checks the request host and socket peer. It is a prototype event source required to demonstrate theme/deployment activity; a production implementation would verify signed Git-provider/CI webhooks. See [`docs/API.md`](docs/API.md), [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md), and [`openapi.yaml`](openapi.yaml) for detail. A Postman collection is in [`postman/Shopify-Master-Logs.postman_collection.json`](postman/Shopify-Master-Logs.postman_collection.json).
 
 ## 6. Data model and idempotency
 
@@ -122,7 +122,7 @@ The editable diagrams are `docs/architecture.mmd` and `docs/architecture.dot`; r
 1. Shopify sends the webhook to the HTTPS endpoint.
 2. Express captures the unmodified request body. The handler computes HMAC-SHA256 using the app client secret and compares it to `X-Shopify-Hmac-Sha256` before trusting the payload.
 3. The handler reads the topic and shop domain and accepts only registered stores and the three supported topics.
-4. The handler parses the JSON body, identifies the resource, assigns category/action/source, and extracts a timestamp.
+4. The handler parses the JSON body and validates that it is an object with a positive numeric Shopify resource ID, then identifies the resource, assigns category/action/source, and extracts a timestamp.
 5. SQLite inserts the normalized activity and raw payload. Unique delivery/event keys make repeat processing idempotent.
 6. Dashboard APIs provide filtered/paginated records and summary metrics. The UI renders timestamps in IST.
 
@@ -149,7 +149,7 @@ Production extensions:
 5. Move to managed PostgreSQL for larger workloads, partition/index high-volume logs, and monitor ingestion lag, retries, webhook failures, and dead-letter counts.
 6. Adopt a configurable retention policy. Proposed baseline: 90 days of queryable activity, then archive or delete according to merchant policy and applicable privacy obligations. The current proof of concept retains records until the local SQLite database is manually removed.
 
-The Cloudflare Quick Tunnel is temporary development infrastructure. The dashboard and API have no end-user authentication in this proof of concept; do not expose the tunnel as a production dashboard or place sensitive/customer data in test events.
+The Cloudflare Quick Tunnel is temporary development infrastructure. The dashboard and API have no end-user authentication in this proof of concept. A proxy-header guard blocks the dashboard and API when reached through the Cloudflare tunnel; the signed Shopify webhook route remains publicly reachable. Do not use the local-only simulator or dashboard as a production service, and do not place sensitive/customer data in test events.
 
 ## 10. Demo evidence
 
